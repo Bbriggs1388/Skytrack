@@ -7,7 +7,6 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const navItems = [
     { href: "/", label: "LIVE TRACKING", icon: Activity },
-    { href: "/admin", label: "OPERATIONS", icon: Shield },
     { href: "/customs", label: "CUSTOMS CLEARANCE", icon: FileKey },
   ];
 

@@ -110,7 +110,7 @@ export default function AdminDashboard() {
                       <td className="px-6 py-4 uppercase">{s.cargoType}</td>
                       <td className="px-6 py-4 text-muted-foreground">{format(new Date(s.departureTime), "MM/dd HH:mm")}</td>
                       <td className="px-6 py-4">
-                        <Link href={`/admin/shipment/${s.id}`} className="text-primary hover:text-white flex items-center gap-1 uppercase text-xs tracking-widest font-bold">
+                        <Link href={`/admin/shipment/${s.trackingId}`} className="text-primary hover:text-white flex items-center gap-1 uppercase text-xs tracking-widest font-bold">
                           Inspect <ChevronRight className="w-4 h-4" />
                         </Link>
                       </td>

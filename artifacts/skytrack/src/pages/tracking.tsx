@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useListActiveShipments, useGetShipment } from "@workspace/api-client-react";
 import { Search, MapPin, Clock, ShieldAlert, Crosshair, Package } from "lucide-react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,22 +10,27 @@ import { CARGO_TAGS, getSecurityStatusLabel } from "@/lib/constants";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const ADMIN_CODE = "ADM-1388";
+
 export default function TrackingPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTrackingId, setActiveTrackingId] = useState<string | null>(null);
+  const [, navigate] = useLocation();
 
-  // We fetch all active shipments to find the internal ID corresponding to the tracking ID.
-  // In a real system, the API would support GET /shipments/by-tracking-id/:id.
   const { data: activeShipments, isLoading: isLoadingSearch } = useListActiveShipments();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      setActiveTrackingId(searchQuery.trim().toUpperCase());
+    const trimmed = searchQuery.trim();
+    if (!trimmed) return;
+    if (trimmed.toUpperCase() === ADMIN_CODE) {
+      navigate("/admin");
+      return;
     }
+    setActiveTrackingId(trimmed.toUpperCase());
   };
 
-  // Find internal ID for the searched tracking ID
+  // Find shipment by trackingId (string match)
   const matchedShipment = activeShipments?.find(s => s.trackingId === activeTrackingId);
 
   return (
@@ -73,7 +79,7 @@ export default function TrackingPage() {
                 </p>
              </Card>
           ) : (
-            <ShipmentLiveDetail shipmentId={matchedShipment.id.toString()} />
+            <ShipmentLiveDetail shipmentId={matchedShipment.trackingId} />
           )}
         </div>
       )}
