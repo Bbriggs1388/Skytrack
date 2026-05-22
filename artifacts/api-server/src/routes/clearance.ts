@@ -51,20 +51,20 @@ router.patch("/clearance-requests/:id", async (req, res) => {
     .where(eq(clearanceRequestsTable.id, id))
     .returning();
 
-  if (parsed.data.adminReply !== undefined) {
+  if (adminReply !== undefined) {
     await db.insert(auditLogsTable).values({
       entityType: "clearance_request",
       entityId: updated.trackingId,
       action: "admin_reply",
-      details: parsed.data.adminReply ?? "Reply cleared",
+      details: adminReply ?? "Reply cleared",
     });
   }
-  if (parsed.data.feeEnabled !== undefined) {
+  if (feeEnabled !== undefined) {
     await db.insert(auditLogsTable).values({
       entityType: "clearance_request",
       entityId: updated.trackingId,
-      action: parsed.data.feeEnabled ? "fee_enabled" : "fee_disabled",
-      details: parsed.data.feeEnabled ? "Clearance fee of 1.1% activated on arrival" : "Clearance fee deactivated",
+      action: feeEnabled ? "fee_enabled" : "fee_disabled",
+      details: feeEnabled ? "Clearance fee of 1.1% activated on arrival" : "Clearance fee deactivated",
     });
   }
 
