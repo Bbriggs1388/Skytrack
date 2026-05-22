@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useListActiveShipments, useGetShipment } from "@workspace/api-client-react";
-import { Search, MapPin, Clock, ShieldAlert, Crosshair, Package } from "lucide-react";
+import { useListActiveShipments, useGetShipment, useListClearanceRequests } from "@workspace/api-client-react";
+import { Search, Clock, ShieldAlert, Crosshair, Package, AlertTriangle } from "lucide-react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,11 +87,28 @@ export default function TrackingPage() {
   );
 }
 
+function parseDeclaredValue(val: string | null | undefined): number {
+  if (!val) return 0;
+  const num = parseFloat(val.replace(/[$,\s]/g, ""));
+  return isNaN(num) ? 0 : num;
+}
+
 function ShipmentLiveDetail({ shipmentId }: { shipmentId: string }) {
   // Use a 10s refetch interval for live updates
   const { data: shipment, isLoading } = useGetShipment(shipmentId, {
     query: { refetchInterval: 10000, enabled: !!shipmentId }
   });
+
+  const { data: clearanceRequests } = useListClearanceRequests({
+    query: { refetchInterval: 10000 }
+  });
+
+  const activeFee = clearanceRequests?.find(
+    (c) => c.trackingId === shipmentId && c.feeEnabled
+  ) ?? null;
+
+  const declaredValue = parseDeclaredValue(shipment?.shipmentValue);
+  const feeAmount = declaredValue > 0 ? (declaredValue * 0.011).toFixed(2) : null;
 
   if (isLoading || !shipment) {
     return (
@@ -129,6 +146,37 @@ function ShipmentLiveDetail({ shipmentId }: { shipmentId: string }) {
           </div>
         </div>
       </div>
+
+      {/* Clearance Fee Banner */}
+      {activeFee && (
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-primary bg-primary/10 rounded-lg p-5 animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-start gap-4">
+            <AlertTriangle className="w-6 h-6 text-primary mt-0.5 shrink-0" />
+            <div>
+              <div className="font-mono font-bold text-primary uppercase tracking-widest text-sm mb-1">
+                Customs Clearance Fee Required on Arrival
+              </div>
+              <div className="font-mono text-xs text-muted-foreground">
+                A mandatory clearance fee of <span className="text-primary font-bold">1.1%</span> of declared cargo value has been applied to this shipment.
+                Payment is required before release of cargo at destination.
+              </div>
+              {activeFee.adminReply && (
+                <div className="mt-3 bg-background/60 border border-border rounded p-3 font-mono text-xs text-foreground">
+                  <span className="text-muted-foreground uppercase tracking-wider">Official Notice: </span>
+                  {activeFee.adminReply}
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="shrink-0 text-right">
+            <div className="text-xs font-mono text-muted-foreground uppercase mb-1">Fee Due</div>
+            <div className="text-2xl font-bold font-mono text-primary gold-glow-text">
+              {feeAmount ? `$${Number(feeAmount).toLocaleString("en-US", { minimumFractionDigits: 2 })}` : "TBD"}
+            </div>
+            <div className="text-xs font-mono text-muted-foreground mt-1">USD · On Arrival</div>
+          </div>
+        </div>
+      )}
 
       {/* Map visualization */}
       <FlightMap 

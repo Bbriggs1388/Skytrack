@@ -23,6 +23,7 @@ import type {
   AuditLog,
   ClearanceRequest,
   ClearanceRequestInput,
+  ClearanceRequestUpdate,
   HealthStatus,
   Shipment,
   ShipmentInput,
@@ -792,6 +793,78 @@ export function useListClearanceRequests<TData = Awaited<ReturnType<typeof listC
 
 
 
+
+export const getUpdateClearanceRequestUrl = (id: number,) => {
+
+
+
+
+  return `/api/clearance-requests/${id}`
+}
+
+/**
+ * @summary Admin reply and/or toggle clearance fee
+ */
+export const updateClearanceRequest = async (id: number,
+    clearanceRequestUpdate: ClearanceRequestUpdate, options?: RequestInit): Promise<ClearanceRequest> => {
+
+  return customFetch<ClearanceRequest>(getUpdateClearanceRequestUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      clearanceRequestUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateClearanceRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateClearanceRequest>>, TError,{id: number;data: BodyType<ClearanceRequestUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateClearanceRequest>>, TError,{id: number;data: BodyType<ClearanceRequestUpdate>}, TContext> => {
+
+const mutationKey = ['updateClearanceRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateClearanceRequest>>, {id: number;data: BodyType<ClearanceRequestUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateClearanceRequest(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateClearanceRequestMutationResult = NonNullable<Awaited<ReturnType<typeof updateClearanceRequest>>>
+    export type UpdateClearanceRequestMutationBody = BodyType<ClearanceRequestUpdate>
+    export type UpdateClearanceRequestMutationError = ErrorType<void>
+
+    /**
+ * @summary Admin reply and/or toggle clearance fee
+ */
+export const useUpdateClearanceRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateClearanceRequest>>, TError,{id: number;data: BodyType<ClearanceRequestUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateClearanceRequest>>,
+        TError,
+        {id: number;data: BodyType<ClearanceRequestUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateClearanceRequestMutationOptions(options));
+    }
 
 export const getListAuditLogsUrl = () => {
 

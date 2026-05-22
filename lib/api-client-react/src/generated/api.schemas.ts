@@ -135,7 +135,16 @@ export interface ClearanceRequest {
   trackingId: string;
   message: string;
   priority: ClearanceRequestPriority;
+  /** @nullable */
+  adminReply?: string | null;
+  feeEnabled: boolean;
   createdAt: string;
+}
+
+export interface ClearanceRequestUpdate {
+  /** @nullable */
+  adminReply?: string | null;
+  feeEnabled?: boolean;
 }
 
 export type ClearanceRequestInputPriority = typeof ClearanceRequestInputPriority[keyof typeof ClearanceRequestInputPriority];

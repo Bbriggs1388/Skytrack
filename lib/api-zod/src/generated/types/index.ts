@@ -11,6 +11,7 @@ export * from './clearanceRequest';
 export * from './clearanceRequestInput';
 export * from './clearanceRequestInputPriority';
 export * from './clearanceRequestPriority';
+export * from './clearanceRequestUpdate';
 export * from './healthStatus';
 export * from './shipment';
 export * from './shipmentCargoType';

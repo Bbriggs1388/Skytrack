@@ -201,6 +201,33 @@ paths:
                 items:
                   $ref: "#/components/schemas/ClearanceRequest"
 
+  /clearance-requests/{id}:
+    patch:
+      operationId: updateClearanceRequest
+      tags: [clearance]
+      summary: Admin reply and/or toggle clearance fee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClearanceRequestUpdate"
+      responses:
+        "200":
+          description: Updated clearance request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearanceRequest"
+        "404":
+          description: Not found
+
   /audit-logs:
     get:
       operationId: listAuditLogs
@@ -397,6 +424,7 @@ components:
         - trackingId
         - message
         - priority
+        - feeEnabled
         - createdAt
       properties:
         id:
@@ -408,9 +436,21 @@ components:
         priority:
           type: string
           enum: [normal, high_value, urgent]
+        adminReply:
+          type: ["string", "null"]
+        feeEnabled:
+          type: boolean
         createdAt:
           type: string
           format: date-time
+
+    ClearanceRequestUpdate:
+      type: object
+      properties:
+        adminReply:
+          type: ["string", "null"]
+        feeEnabled:
+          type: boolean
 
     ClearanceRequestInput:
       type: object

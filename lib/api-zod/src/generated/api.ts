@@ -185,9 +185,34 @@ export const ListClearanceRequestsResponseItem = zod.object({
   "trackingId": zod.string(),
   "message": zod.string(),
   "priority": zod.enum(['normal', 'high_value', 'urgent']),
+  "adminReply": zod.string().nullish(),
+  "feeEnabled": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 export const ListClearanceRequestsResponse = zod.array(ListClearanceRequestsResponseItem)
+
+
+/**
+ * @summary Admin reply and/or toggle clearance fee
+ */
+export const UpdateClearanceRequestParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateClearanceRequestBody = zod.object({
+  "adminReply": zod.string().nullish(),
+  "feeEnabled": zod.boolean().optional()
+})
+
+export const UpdateClearanceRequestResponse = zod.object({
+  "id": zod.number(),
+  "trackingId": zod.string(),
+  "message": zod.string(),
+  "priority": zod.enum(['normal', 'high_value', 'urgent']),
+  "adminReply": zod.string().nullish(),
+  "feeEnabled": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
 
 
 /**

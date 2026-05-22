@@ -12,5 +12,8 @@ export interface ClearanceRequest {
   trackingId: string;
   message: string;
   priority: ClearanceRequestPriority;
+  /** @nullable */
+  adminReply?: string | null;
+  feeEnabled: boolean;
   createdAt: Date;
 }

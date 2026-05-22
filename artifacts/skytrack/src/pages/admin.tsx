@@ -1,4 +1,4 @@
-import { useGetShipmentStats, useListShipments, useCreateShipment, useListClearanceRequests } from "@workspace/api-client-react";
+import { useGetShipmentStats, useListShipments, useCreateShipment, useListClearanceRequests, useUpdateClearanceRequest, getListClearanceRequestsQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,8 +14,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Link } from "wouter";
-import { Plane, AlertTriangle, ShieldCheck, Box, FileText, ChevronRight } from "lucide-react";
+import { Plane, AlertTriangle, ShieldCheck, Box, FileText, ChevronRight, MessageSquare, DollarSign, ToggleLeft, ToggleRight, Send } from "lucide-react";
 import { getListShipmentsQueryKey, getListActiveShipmentsQueryKey, getGetShipmentStatsQueryKey } from "@workspace/api-client-react";
+import { useState } from "react";
+import type { ClearanceRequest } from "@workspace/api-client-react";
 
 const createShipmentSchema = z.object({
   trackingId: z.string().min(3),
@@ -233,41 +235,149 @@ export default function AdminDashboard() {
         </TabsContent>
 
         <TabsContent value="clearance" className="mt-6">
-          <Card className="bg-card border-border">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="text-xs text-muted-foreground uppercase font-mono bg-background/50 border-b border-border">
-                  <tr>
-                    <th className="px-6 py-4">Time</th>
-                    <th className="px-6 py-4">Priority</th>
-                    <th className="px-6 py-4">Tracking ID</th>
-                    <th className="px-6 py-4">Message payload</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {clearances?.map((c) => (
-                    <tr key={c.id} className="border-b border-border hover:bg-white/5 transition-colors font-mono text-sm">
-                      <td className="px-6 py-4 text-muted-foreground">{format(new Date(c.createdAt), "MM/dd HH:mm")}</td>
-                      <td className={`px-6 py-4 font-bold uppercase ${c.priority === 'urgent' ? 'text-destructive' : c.priority === 'high_value' ? 'text-primary' : 'text-muted-foreground'}`}>
-                        {c.priority.replace('_', ' ')}
-                      </td>
-                      <td className="px-6 py-4 font-bold">{c.trackingId}</td>
-                      <td className="px-6 py-4 text-muted-foreground max-w-md truncate">{c.message}</td>
-                    </tr>
-                  ))}
-                  {(!clearances || clearances.length === 0) && (
-                    <tr>
-                      <td colSpan={4} className="px-6 py-8 text-center text-muted-foreground font-mono">No pending clearance requests.</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+          <div className="space-y-4">
+            {(!clearances || clearances.length === 0) ? (
+              <Card className="bg-card border-border">
+                <CardContent className="py-12 text-center text-muted-foreground font-mono text-sm">
+                  No pending clearance requests.
+                </CardContent>
+              </Card>
+            ) : (
+              clearances.map((c) => (
+                <ClearanceDeskItem key={c.id} request={c} />
+              ))
+            )}
+          </div>
         </TabsContent>
 
       </Tabs>
     </div>
+  );
+}
+
+function ClearanceDeskItem({ request }: { request: ClearanceRequest }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const updateClearance = useUpdateClearanceRequest();
+  const [replyText, setReplyText] = useState(request.adminReply ?? "");
+
+  const priorityColor =
+    request.priority === "urgent" ? "text-destructive border-destructive/40 bg-destructive/5"
+    : request.priority === "high_value" ? "text-primary border-primary/40 bg-primary/5"
+    : "text-muted-foreground border-border bg-card";
+
+  const handleReply = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!replyText.trim()) return;
+    updateClearance.mutate({ id: request.id, data: { adminReply: replyText.trim() } }, {
+      onSuccess: () => {
+        toast({ title: "Reply Sent", description: "Customs clearance response logged." });
+        queryClient.invalidateQueries({ queryKey: getListClearanceRequestsQueryKey() });
+      },
+      onError: () => toast({ title: "Failed", description: "Could not send reply.", variant: "destructive" }),
+    });
+  };
+
+  const handleFeeToggle = () => {
+    updateClearance.mutate({ id: request.id, data: { feeEnabled: !request.feeEnabled } }, {
+      onSuccess: () => {
+        toast({
+          title: request.feeEnabled ? "Clearance Fee Deactivated" : "Clearance Fee Activated",
+          description: request.feeEnabled ? "Fee requirement removed from shipment." : "1.1% clearance fee now required on arrival.",
+        });
+        queryClient.invalidateQueries({ queryKey: getListClearanceRequestsQueryKey() });
+      },
+      onError: () => toast({ title: "Failed", description: "Could not toggle fee.", variant: "destructive" }),
+    });
+  };
+
+  return (
+    <Card className={`border ${request.feeEnabled ? "border-primary/50 bg-primary/5" : "border-border bg-card"}`}>
+      <CardContent className="p-6 space-y-5">
+        {/* Header row */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-4 flex-wrap">
+            <span className={`px-3 py-1 rounded border font-mono text-xs font-bold uppercase tracking-widest ${priorityColor}`}>
+              {request.priority.replace("_", " ")}
+            </span>
+            <span className="font-mono font-bold text-sm text-primary">{request.trackingId}</span>
+            <span className="font-mono text-xs text-muted-foreground">{format(new Date(request.createdAt), "MM/dd/yyyy HH:mm")}</span>
+          </div>
+          {request.feeEnabled && (
+            <span className="flex items-center gap-1.5 text-xs font-mono font-bold text-primary border border-primary/40 bg-primary/10 px-3 py-1 rounded animate-pulse">
+              <DollarSign className="w-3.5 h-3.5" /> CLEARANCE FEE ACTIVE
+            </span>
+          )}
+        </div>
+
+        {/* Requester message */}
+        <div className="bg-background/60 border border-border rounded p-4">
+          <div className="text-xs font-mono text-muted-foreground uppercase mb-2 flex items-center gap-2">
+            <MessageSquare className="w-3.5 h-3.5" /> Incoming Request
+          </div>
+          <p className="font-mono text-sm text-foreground">{request.message}</p>
+        </div>
+
+        {/* Admin reply section */}
+        {request.adminReply ? (
+          <div className="bg-primary/5 border border-primary/30 rounded p-4 space-y-2">
+            <div className="text-xs font-mono text-primary uppercase flex items-center gap-2">
+              <Send className="w-3.5 h-3.5" /> Official Reply Sent
+            </div>
+            <p className="font-mono text-sm">{request.adminReply}</p>
+            <button
+              className="text-xs font-mono text-muted-foreground hover:text-primary underline underline-offset-2 transition-colors"
+              onClick={() => {
+                updateClearance.mutate({ id: request.id, data: { adminReply: null } }, {
+                  onSuccess: () => {
+                    setReplyText("");
+                    queryClient.invalidateQueries({ queryKey: getListClearanceRequestsQueryKey() });
+                  }
+                });
+              }}
+            >
+              Clear reply
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleReply} className="flex gap-3">
+            <Textarea
+              value={replyText}
+              onChange={(e) => setReplyText(e.target.value)}
+              placeholder="Type official clearance reply..."
+              className="font-mono text-sm bg-background border-border resize-none h-20 flex-1"
+            />
+            <Button
+              type="submit"
+              disabled={updateClearance.isPending || !replyText.trim()}
+              className="self-end font-mono font-bold tracking-wider px-6"
+            >
+              <Send className="w-4 h-4 mr-2" /> SEND
+            </Button>
+          </form>
+        )}
+
+        {/* Fee toggle */}
+        <div className="flex items-center justify-between border-t border-border/50 pt-4">
+          <div>
+            <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-0.5">Clearance Fee on Arrival</div>
+            <div className="font-mono text-xs text-muted-foreground">1.1% of declared shipment value</div>
+          </div>
+          <button
+            onClick={handleFeeToggle}
+            disabled={updateClearance.isPending}
+            className={`flex items-center gap-2 px-4 py-2 rounded border font-mono text-xs font-bold tracking-wider transition-all ${
+              request.feeEnabled
+                ? "border-primary/50 bg-primary/10 text-primary hover:bg-primary/20"
+                : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-primary"
+            }`}
+          >
+            {request.feeEnabled ? <ToggleRight className="w-5 h-5" /> : <ToggleLeft className="w-5 h-5" />}
+            {request.feeEnabled ? "FEE ENABLED" : "FEE DISABLED"}
+          </button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
