@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: SkyTrack Secure API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: shipments
+    description: Shipment operations
+  - name: clearance
+    description: Customs clearance operations
+  - name: audit
+    description: Audit log operations
 paths:
   /healthz:
     get:
@@ -24,6 +29,193 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /shipments:
+    get:
+      operationId: listShipments
+      tags: [shipments]
+      summary: List all shipments
+      responses:
+        "200":
+          description: List of shipments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Shipment"
+    post:
+      operationId: createShipment
+      tags: [shipments]
+      summary: Create a new shipment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShipmentInput"
+      responses:
+        "201":
+          description: Created shipment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shipment"
+        "400":
+          description: Bad request
+
+  /shipments/active:
+    get:
+      operationId: listActiveShipments
+      tags: [shipments]
+      summary: List active shipments with live status
+      responses:
+        "200":
+          description: Active shipments with computed progress
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShipmentWithProgress"
+
+  /shipments/stats:
+    get:
+      operationId: getShipmentStats
+      tags: [shipments]
+      summary: Get shipment statistics dashboard summary
+      responses:
+        "200":
+          description: Shipment stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShipmentStats"
+
+  /shipments/{id}:
+    get:
+      operationId: getShipment
+      tags: [shipments]
+      summary: Get a shipment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Shipment details with live progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShipmentWithProgress"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateShipment
+      tags: [shipments]
+      summary: Update a shipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShipmentUpdate"
+      responses:
+        "200":
+          description: Updated shipment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shipment"
+        "404":
+          description: Not found
+
+  /shipments/{id}/status:
+    patch:
+      operationId: updateShipmentStatus
+      tags: [shipments]
+      summary: Manually override security status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shipment"
+        "404":
+          description: Not found
+
+  /clearance-request:
+    post:
+      operationId: createClearanceRequest
+      tags: [clearance]
+      summary: Submit a customs clearance request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClearanceRequestInput"
+      responses:
+        "201":
+          description: Clearance request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearanceRequest"
+        "400":
+          description: Bad request
+
+  /clearance-requests:
+    get:
+      operationId: listClearanceRequests
+      tags: [clearance]
+      summary: List all clearance requests
+      responses:
+        "200":
+          description: List of clearance requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClearanceRequest"
+
+  /audit-logs:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: List audit log entries
+      responses:
+        "200":
+          description: Audit log entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +226,226 @@ components:
       required:
         - status
 
+    Shipment:
+      type: object
+      required:
+        - id
+        - trackingId
+        - originAirport
+        - destinationAirport
+        - cargoType
+        - departureTime
+        - estimatedDurationMinutes
+        - statusOverride
+        - createdAt
+      properties:
+        id:
+          type: integer
+        trackingId:
+          type: string
+        originAirport:
+          type: string
+        destinationAirport:
+          type: string
+        cargoType:
+          type: string
+          enum: [gold, documents, cash, mixed]
+        shipmentValue:
+          type: ["string", "null"]
+        departureTime:
+          type: string
+          format: date-time
+        estimatedDurationMinutes:
+          type: integer
+        statusOverride:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ShipmentWithProgress:
+      type: object
+      required:
+        - id
+        - trackingId
+        - originAirport
+        - destinationAirport
+        - cargoType
+        - departureTime
+        - estimatedDurationMinutes
+        - statusOverride
+        - createdAt
+        - progressPercent
+        - securityStatus
+        - estimatedArrival
+      properties:
+        id:
+          type: integer
+        trackingId:
+          type: string
+        originAirport:
+          type: string
+        destinationAirport:
+          type: string
+        cargoType:
+          type: string
+          enum: [gold, documents, cash, mixed]
+        shipmentValue:
+          type: ["string", "null"]
+        departureTime:
+          type: string
+          format: date-time
+        estimatedDurationMinutes:
+          type: integer
+        statusOverride:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        progressPercent:
+          type: number
+        securityStatus:
+          type: string
+        estimatedArrival:
+          type: string
+          format: date-time
+
+    ShipmentStats:
+      type: object
+      required:
+        - total
+        - active
+        - delivered
+        - byCargoType
+      properties:
+        total:
+          type: integer
+        active:
+          type: integer
+        delivered:
+          type: integer
+        byCargoType:
+          type: object
+          additionalProperties:
+            type: integer
+
+    ShipmentInput:
+      type: object
+      required:
+        - trackingId
+        - originAirport
+        - destinationAirport
+        - cargoType
+        - departureTime
+        - estimatedDurationMinutes
+      properties:
+        trackingId:
+          type: string
+        originAirport:
+          type: string
+        destinationAirport:
+          type: string
+        cargoType:
+          type: string
+          enum: [gold, documents, cash, mixed]
+        shipmentValue:
+          type: string
+        departureTime:
+          type: string
+          format: date-time
+        estimatedDurationMinutes:
+          type: integer
+        notes:
+          type: string
+
+    ShipmentUpdate:
+      type: object
+      properties:
+        originAirport:
+          type: string
+        destinationAirport:
+          type: string
+        cargoType:
+          type: string
+          enum: [gold, documents, cash, mixed]
+        shipmentValue:
+          type: string
+        departureTime:
+          type: string
+          format: date-time
+        estimatedDurationMinutes:
+          type: integer
+        notes:
+          type: string
+
+    StatusUpdate:
+      type: object
+      required:
+        - statusOverride
+      properties:
+        statusOverride:
+          type: ["string", "null"]
+
+    ClearanceRequest:
+      type: object
+      required:
+        - id
+        - trackingId
+        - message
+        - priority
+        - createdAt
+      properties:
+        id:
+          type: integer
+        trackingId:
+          type: string
+        message:
+          type: string
+        priority:
+          type: string
+          enum: [normal, high_value, urgent]
+        createdAt:
+          type: string
+          format: date-time
+
+    ClearanceRequestInput:
+      type: object
+      required:
+        - trackingId
+        - message
+        - priority
+      properties:
+        trackingId:
+          type: string
+        message:
+          type: string
+        priority:
+          type: string
+          enum: [normal, high_value, urgent]
+
+    AuditLog:
+      type: object
+      required:
+        - id
+        - entityType
+        - entityId
+        - action
+        - createdAt
+      properties:
+        id:
+          type: integer
+        entityType:
+          type: string
+        entityId:
+          type: string
+        action:
+          type: string
+        details:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time

@@ -1,0 +1,149 @@
+🚀 Replit Prompt: High-Security Air Freight Tracking System (“SkyTrack Secure”)
+
+Build a full-stack web application called SkyTrack Secure, a real-time shipment tracking system for high-value air freight.
+
+⸻
+
+🎯 Core Purpose
+
+Track an air shipment containing:
+
+* Gold bars 🟨
+* Legal documents 📄
+* Declared cash 💵 (compliant transport scenario)
+
+The system must treat this as high-value insured cargo, not ordinary parcels.
+
+⸻
+
+🧱 Tech Stack
+
+* Frontend: React (or Next.js) + Tailwind CSS
+* Backend: Node.js + Express
+* Storage: SQLite or in-memory JSON database
+* Animation: SVG path animation or Canvas-based movement
+
+⸻
+
+✈️ Core Features
+
+1. High-Value Shipment Dashboard
+
+Search by Tracking ID and display:
+
+* Origin airport
+* Destination airport
+* Cargo type:
+    * Gold bars (insured asset class)
+    * Documents (sealed legal packet)
+    * Declared cash (secure transfer category)
+* Shipment value status tag (e.g. “High Security Cargo”)
+* Departure time
+* Estimated arrival time
+* Live status
+
+⸻
+
+2. Secure Flight Animation 🛫
+
+* Animated aircraft moving along a curved flight path (SVG route)
+* Movement is time-synced, not loop-based
+* Based on:
+    * startTime
+    * estimatedDuration
+* Progress formula:
+    * (currentTime - startTime) / duration
+* Plane position updates in real time
+* Include glowing “secure route” trail effect
+
+⸻
+
+3. Security Status System 🔐
+
+Dynamic status updates:
+
+* 0% → “Secure Loading & Verification”
+* 1–25% → “Departed – Secured Cargo Hold”
+* 25–60% → “En Route – Monitored Flight”
+* 60–85% → “International Airspace Transit”
+* 85–99% → “Approaching Destination Security Zone”
+* 100% → “Delivered – Handed to Secure Receiving Unit”
+
+⸻
+
+4. Customs & Clearance Module 🧾
+
+Add a compliance section:
+
+* Customs Clearance Contact Email:
+    * clearing@skytracksecure.com
+* Form:
+    * Tracking ID
+    * Message
+    * Priority level (Normal / High Value / Urgent)
+* Endpoint:
+    * POST /api/clearance-request
+
+Store requests securely in backend.
+
+⸻
+
+5. Admin Control Panel 🧠
+
+Admin can:
+
+* Create shipment
+* Assign tracking ID
+* Set origin/destination airports
+* Set estimated duration
+* Mark cargo type (Gold / Documents / Cash / Mixed)
+* View all active shipments
+* Update security status manually if needed
+
+⸻
+
+6. API Design
+
+* POST /api/shipment/create
+* GET /api/shipment/:id
+* GET /api/shipments
+* POST /api/clearance-request
+
+⸻
+
+🎨 UI Design
+
+* Dark premium logistics theme (navy, black, gold accents)
+* “Secure vault” aesthetic cards
+* Animated glowing flight path across a world map background 🌍
+* Floating status chips:
+    * “HIGH VALUE CARGO”
+    * “INSURED”
+    * “MONITORED”
+* Smooth transitions and subtle motion blur on aircraft
+
+⸻
+
+⏱️ Critical Logic Requirement
+
+The aircraft animation MUST:
+
+* Be tied to real timestamps
+* Resume correctly after page refresh
+* Never reset progress
+* Reflect actual shipment timeline
+
+⸻
+
+🌍 Optional Enhancements
+
+* Live risk/weather overlay on route
+* Multi-airport stopovers
+* Audit log for all status changes
+* Email notification simulation for customs clearance updates
+
+⸻
+
+⚠️ System Note
+
+This application must treat all cargo as lawful, declared, and insured freight under compliance tracking workflows.
