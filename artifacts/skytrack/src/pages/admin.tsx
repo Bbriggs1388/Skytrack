@@ -76,7 +76,7 @@ export default function AdminDashboard() {
 
       {/* Stats Row */}
       {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <StatCard title="Total Monitored" value={stats.total} icon={Box} />
           <StatCard title="Active In-Transit" value={stats.active} icon={Plane} highlight />
           <StatCard title="Safely Delivered" value={stats.delivered} icon={ShieldCheck} />
@@ -85,14 +85,42 @@ export default function AdminDashboard() {
       )}
 
       <Tabs defaultValue="shipments" className="w-full">
-        <TabsList className="bg-card border border-border w-full justify-start h-auto p-1 rounded">
-          <TabsTrigger value="shipments" className="font-mono text-xs uppercase px-6 py-3 data-[state=active]:bg-primary/20 data-[state=active]:text-primary">All Shipments</TabsTrigger>
-          <TabsTrigger value="create" className="font-mono text-xs uppercase px-6 py-3 data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Log New Shipment</TabsTrigger>
-          <TabsTrigger value="clearance" className="font-mono text-xs uppercase px-6 py-3 data-[state=active]:bg-primary/20 data-[state=active]:text-primary">Clearance Desk</TabsTrigger>
+        <TabsList className="bg-card border border-border w-full justify-start h-auto p-1 rounded flex flex-wrap gap-1">
+          <TabsTrigger value="shipments" className="font-mono text-xs uppercase px-3 sm:px-6 py-2.5 sm:py-3 data-[state=active]:bg-primary/20 data-[state=active]:text-primary flex-1 sm:flex-none">All Shipments</TabsTrigger>
+          <TabsTrigger value="create" className="font-mono text-xs uppercase px-3 sm:px-6 py-2.5 sm:py-3 data-[state=active]:bg-primary/20 data-[state=active]:text-primary flex-1 sm:flex-none">Log Shipment</TabsTrigger>
+          <TabsTrigger value="clearance" className="font-mono text-xs uppercase px-3 sm:px-6 py-2.5 sm:py-3 data-[state=active]:bg-primary/20 data-[state=active]:text-primary flex-1 sm:flex-none">Clearance</TabsTrigger>
         </TabsList>
 
         <TabsContent value="shipments" className="mt-6">
-          <Card className="bg-card border-border">
+          {/* Mobile: card list */}
+          <div className="sm:hidden space-y-3">
+            {shipments?.map((s) => (
+              <Card key={s.id} className="bg-card border-border">
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-mono font-bold text-primary text-sm leading-tight">{s.trackingId}</span>
+                    <span className={`shrink-0 text-xs font-mono font-bold uppercase px-2 py-0.5 rounded border ${s.cargoType === 'gold' ? 'border-primary/40 text-primary bg-primary/10' : 'border-border text-muted-foreground'}`}>
+                      {s.cargoType}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between font-mono text-sm">
+                    <span className="text-foreground font-bold">{s.originAirport} → {s.destinationAirport}</span>
+                    <span className="text-muted-foreground text-xs">{format(new Date(s.departureTime), "MM/dd HH:mm")}</span>
+                  </div>
+                  <Link href={`/admin/shipment/${s.trackingId}`} className="flex items-center gap-1 text-primary font-mono text-xs font-bold uppercase tracking-widest hover:text-white transition-colors">
+                    INSPECT <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                </CardContent>
+              </Card>
+            ))}
+            {(!shipments || shipments.length === 0) && (
+              <Card className="bg-card border-border">
+                <CardContent className="py-8 text-center text-muted-foreground font-mono text-sm">No active logs in vault.</CardContent>
+              </Card>
+            )}
+          </div>
+          {/* Desktop: table */}
+          <Card className="bg-card border-border hidden sm:block">
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead className="text-xs text-muted-foreground uppercase font-mono bg-background/50 border-b border-border">
@@ -130,10 +158,10 @@ export default function AdminDashboard() {
         </TabsContent>
 
         <TabsContent value="create" className="mt-6">
-          <Card className="bg-card border-border p-6 max-w-2xl">
+          <Card className="bg-card border-border p-4 sm:p-6 max-w-2xl">
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <FormField control={form.control} name="trackingId" render={({ field }) => (
                     <FormItem>
                       <FormLabel className="font-mono text-xs uppercase">Tracking ID</FormLabel>

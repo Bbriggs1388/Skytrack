@@ -64,15 +64,15 @@ export default function AdminShipmentDetail() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in">
-      <div className="flex items-center justify-between border-b border-border/50 pb-4">
-        <div>
-          <h1 className="text-2xl font-bold font-mono text-primary flex items-center gap-3 uppercase">
-            <Shield className="w-6 h-6" />
-            Asset {shipment.trackingId}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border/50 pb-4">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-2xl font-bold font-mono text-primary flex items-center gap-2 sm:gap-3 uppercase truncate">
+            <Shield className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+            <span className="truncate">{shipment.trackingId}</span>
           </h1>
-          <p className="text-muted-foreground font-mono text-sm mt-1">INTERNAL RECORD ID: {id}</p>
+          <p className="text-muted-foreground font-mono text-xs sm:text-sm mt-1">RECORD: {id}</p>
         </div>
-        <div className="text-right">
+        <div className="sm:text-right shrink-0">
           <div className="text-xs font-mono text-muted-foreground uppercase mb-1">Live Telemetry</div>
           <div className="text-xl font-mono font-bold">{shipment.progressPercent}% COMPLETE</div>
         </div>
@@ -83,7 +83,7 @@ export default function AdminShipmentDetail() {
         {/* Left Col: Actions & Status */}
         <div className="lg:col-span-1 space-y-6">
           <Card className="bg-card border-border">
-            <CardContent className="p-6 space-y-6">
+            <CardContent className="p-4 sm:p-6 space-y-6">
               <div>
                 <h3 className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-4">Current Vector</h3>
                 <div className="space-y-3 font-mono text-sm">

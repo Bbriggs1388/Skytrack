@@ -63,7 +63,7 @@ export default function CustomsClearance() {
       </div>
 
       <Card className="bg-card border-border/50 shadow-2xl">
-        <CardContent className="p-8">
+        <CardContent className="p-4 sm:p-8">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               
