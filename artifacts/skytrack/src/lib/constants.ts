@@ -14,6 +14,12 @@ export const AIRPORTS: Record<string, { x: number; y: number; name: string }> = 
   ZRH: { x: 490, y: 140, name: "Zurich" },
   AMS: { x: 485, y: 125, name: "Amsterdam" },
   DOH: { x: 605, y: 210, name: "Doha" },
+  JNB: { x: 548, y: 398, name: "Johannesburg" },
+  GRU: { x: 330, y: 410, name: "São Paulo" },
+  CAI: { x: 555, y: 220, name: "Cairo" },
+  NBO: { x: 580, y: 320, name: "Nairobi" },
+  CPT: { x: 530, y: 430, name: "Cape Town" },
+  MCO: { x: 267, y: 190, name: "Orlando" },
 };
 
 export const CARGO_TAGS: Record<string, string> = {
